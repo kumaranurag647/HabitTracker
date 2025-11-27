@@ -5,6 +5,44 @@
 
 import { escapeHTML } from './utils.js';
 import { getCachedSparkline } from './sparklines.js';
+import { getDailyProgress } from './completions.js';
+
+/**
+ * Render daily completion summary
+ * Displays "Completed X of Y habits today" counter at top of habit list
+ * Includes zero-state handling and accessibility features
+ * @returns {string} HTML for daily summary component
+ */
+export function renderDailySummary() {
+  const { completed, total } = getDailyProgress();
+  
+  // Zero state: No habits created yet
+  if (total === 0) {
+    return `
+      <div class="daily-summary" role="status" aria-label="No habits yet">
+        <p class="daily-summary__message">No habits yet. Add your first habit!</p>
+      </div>
+    `;
+  }
+  
+  // Calculate percentage for ARIA label
+  const percentage = Math.round((completed / total) * 100);
+  const ariaLabel = `Daily progress: ${completed} of ${total} habits completed, ${percentage} percent`;
+  
+  // Apply celebratory styling when all habits completed
+  const isAllComplete = completed === total && total > 0;
+  const summaryClass = isAllComplete ? 'daily-summary daily-summary--complete' : 'daily-summary';
+  
+  return `
+    <div class="${summaryClass}" role="status" aria-label="${ariaLabel}">
+      <p class="daily-summary__message">
+        ${isAllComplete ? '🎉 ' : ''}Completed <strong class="daily-summary__count">${completed}</strong> 
+        of <strong class="daily-summary__count">${total}</strong> 
+        habits today${isAllComplete ? '!' : ''}
+      </p>
+    </div>
+  `;
+}
 
 /**
  * Render habit form

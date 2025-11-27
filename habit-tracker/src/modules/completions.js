@@ -118,3 +118,22 @@ export function isCompletedToday(habitId) {
   const today = getCurrentUTCDate();
   return getCompletionStatus(habitId, today);
 }
+
+/**
+ * Get today's completion progress across all habits
+ * Calculates how many habits have been completed today vs total habits
+ * @returns {{completed: number, total: number}} Daily progress counts
+ */
+export function getDailyProgress() {
+  const state = getState();
+  const habits = Object.values(state.habits || {});
+  const today = getCurrentUTCDate();
+  
+  const total = habits.length;
+  const completed = habits.filter(habit => {
+    const habitCompletions = state.completions[habit.id];
+    return habitCompletions?.[today] === true;
+  }).length;
+  
+  return { completed, total };
+}

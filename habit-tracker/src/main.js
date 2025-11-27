@@ -22,7 +22,8 @@ import {
   showFormError,
   clearFormError,
   resetHabitForm,
-  showConfirmModal
+  showConfirmModal,
+  renderDailySummary
 } from './modules/ui.js';
 
 console.log('🚀 Habit Tracker initializing...');
@@ -210,7 +211,7 @@ function setupEventListeners() {
         const newStatus = toggleComplete(habitId);
         console.log(`Toggled habit ${habitId} to ${newStatus ? 'complete' : 'incomplete'}`);
         
-        // Defer streak calculation to next tick to ensure state has propagated
+        // Defer streak and counter updates to next tick to ensure state has propagated
         setTimeout(() => {
           // Manually update the visual state
           const habitCard = e.target.closest('.habit-card');
@@ -237,6 +238,15 @@ function setupEventListeners() {
                 `;
               }
             }
+          }
+          
+          // Update daily completion counter with fresh state
+          const summaryEl = document.querySelector('.daily-summary');
+          if (summaryEl) {
+            const summaryHTML = renderDailySummary();
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = summaryHTML;
+            summaryEl.replaceWith(tempDiv.firstElementChild);
           }
           
           // Clear flag after UI updates complete
@@ -343,6 +353,14 @@ function renderApp() {
   // Render habit list with streaks and completion status
   const listContainer = document.createElement('div');
   listContainer.className = 'habit-list-container';
+  
+  // Add daily completion summary (only if habits exist)
+  if (habits.length > 0) {
+    const summaryHTML = renderDailySummary();
+    const summaryDiv = document.createElement('div');
+    summaryDiv.innerHTML = summaryHTML;
+    listContainer.appendChild(summaryDiv.firstElementChild);
+  }
   
   if (habits.length === 0) {
     listContainer.innerHTML = `
