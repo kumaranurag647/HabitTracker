@@ -210,35 +210,38 @@ function setupEventListeners() {
         const newStatus = toggleComplete(habitId);
         console.log(`Toggled habit ${habitId} to ${newStatus ? 'complete' : 'incomplete'}`);
         
-        // Manually update the visual state
-        const habitCard = e.target.closest('.habit-card');
-        if (habitCard) {
-          if (newStatus) {
-            habitCard.classList.add('habit-card--completed');
-          } else {
-            habitCard.classList.remove('habit-card--completed');
-          }
-          
-          // Update streak display
-          const streak = calculateStreak(habitId);
-          const streakEl = habitCard.querySelector('.habit-card__streak');
-          if (streakEl) {
-            const habit = getHabit(habitId);
-            if (streak > 0) {
-              streakEl.innerHTML = `
-                <span class="streak-icon" aria-hidden="true">🔥</span>
-                <span class="streak-text">${streak} ${habit.frequency === 'daily' ? 'day' : 'week'}${streak === 1 ? '' : 's'}</span>
-              `;
+        // Defer streak calculation to next tick to ensure state has propagated
+        setTimeout(() => {
+          // Manually update the visual state
+          const habitCard = e.target.closest('.habit-card');
+          if (habitCard) {
+            if (newStatus) {
+              habitCard.classList.add('habit-card--completed');
             } else {
-              streakEl.innerHTML = `
-                <span class="streak-text streak-text--none">No streak yet</span>
-              `;
+              habitCard.classList.remove('habit-card--completed');
+            }
+            
+            // Update streak display with fresh state
+            const streak = calculateStreak(habitId);
+            const streakEl = habitCard.querySelector('.habit-card__streak');
+            if (streakEl) {
+              const habit = getHabit(habitId);
+              if (streak > 0) {
+                streakEl.innerHTML = `
+                  <span class="streak-icon" aria-hidden="true">🔥</span>
+                  <span class="streak-text">${streak} ${habit.frequency === 'daily' ? 'day' : 'week'}${streak === 1 ? '' : 's'}</span>
+                `;
+              } else {
+                streakEl.innerHTML = `
+                  <span class="streak-text streak-text--none">No streak yet</span>
+                `;
+              }
             }
           }
-        }
-        
-        // Clear flag immediately instead of using setTimeout
-        preventRerender = false;
+          
+          // Clear flag after UI updates complete
+          preventRerender = false;
+        }, 0);
       }
     }
   });

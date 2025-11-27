@@ -20,6 +20,7 @@ Build a single-page habit tracker web application that allows users to create, t
 **Performance Goals**: FCP <1.5s, LCP <2.5s, 60 FPS interactions, <30KB JS bundle (uncompressed, <10KB gzipped)  
 **Constraints**: No external network calls, fully offline-capable, no backend, progressive enhancement for core features  
 **Scale/Scope**: Support 100+ habits with 365 days history per habit without performance degradation
+**State Management Pattern**: State updates are debounced (200ms) for localStorage persistence performance; UI updates requiring fresh state (e.g., streak calculation) must synchronize with state propagation using deferred execution (setTimeout) or callback pattern to prevent reading stale state values.
 
 ## Constitution Check
 
@@ -48,7 +49,7 @@ Build a single-page habit tracker web application that allows users to create, t
 ### III. Performance Standards
 
 - ✅ **Initial Load**: Vite optimization + minimal dependencies → target FCP <1.5s, LCP <2.5s
-- ✅ **Runtime Performance**: Virtual scrolling if >50 habits; debounced localStorage writes; requestAnimationFrame for animations
+- ✅ **Runtime Performance**: Virtual scrolling if >50 habits using Intersection Observer API or requestAnimationFrame-based rendering; debounced localStorage writes; requestAnimationFrame for animations
 - ✅ **Asset Optimization**: No images needed (SVG sparklines inline); CSS/JS minified; modern ES6+ syntax with minimal polyfills
 - ✅ **Local Storage**: Efficient JSON schema; date keys normalized to ISO strings; incremental writes
 - ⚠️ **Bundle Size**: Constitution requires <200KB gzipped; user constraint is <30KB uncompressed (~10KB gzipped) - **MORE STRICT**

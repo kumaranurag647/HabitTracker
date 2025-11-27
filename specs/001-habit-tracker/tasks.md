@@ -110,10 +110,11 @@ Project uses single-page web app structure at repository root:
 - [X] T039 [US2] Style streak counter in `src/styles/components.css` (.habit-card__streak with typography, spacing)
 - [X] T040 [US2] Add keyboard interaction for checkbox in `src/main.js` (Space/Enter to toggle on focused checkbox)
 - [X] T041 [US2] Add ARIA labels for completion status in `src/modules/ui.js` (aria-label for checkbox, aria-live for streak updates)
-- [X] T042 [US2] Handle date changes for streak calculation in `src/modules/streaks.js` (UTC date comparison, grace period logic)
+- [X] T042 [US2] Handle date changes for streak calculation in `src/modules/streaks.js` (UTC date comparison, grace period logic, verify during DST spring-forward and fall-back transitions)
 - [X] T043 [US2] Optimize streak calculation performance in `src/modules/streaks.js` (stop at first gap, cache current date)
+- [X] T043a [US2] Fix streak calculation timing in `src/main.js` (ensure calculateStreak() reads from persisted state after toggleComplete() completes using setTimeout or callback pattern to prevent stale values before state propagation)
 
-**Checkpoint**: ✅ User Story 2 complete - Users can track completions, see streaks, smooth visual feedback, keyboard accessible
+**Checkpoint**: ✅ User Story 2 complete - Users can track completions, see streaks update in real-time, smooth visual feedback, keyboard accessible
 
 ---
 

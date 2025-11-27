@@ -88,7 +88,7 @@ Users can edit habit names or frequencies when their goals change, or delete hab
   → Use UTC timestamps for all date comparisons to ensure consistency. Display dates in user's local timezone.
 
 - What happens when a user opens the app in multiple browser tabs simultaneously?  
-  → Use `storage` event listener to sync changes across tabs in real-time. Changes in one tab reflect immediately in others.
+  → Use `storage` event listener to sync changes across tabs in real-time. Changes in one tab reflect immediately in others. If same habit is toggled in multiple tabs within the debounce window (200ms), last write wins; UI updates optimistically with eventual consistency.
 
 - What happens if localStorage is disabled or unavailable (private browsing mode)?  
   → Detect on app load and display warning: "Local storage unavailable. Data will not persist after closing browser." Allow temporary in-memory usage.
@@ -115,6 +115,7 @@ Users can edit habit names or frequencies when their goals change, or delete hab
 - **FR-013**: System MUST sync data across multiple browser tabs using storage event listeners when changes occur.
 - **FR-014**: System MUST display user-friendly error messages for validation failures (empty habit name, duplicate names) without technical jargon.
 - **FR-015**: System MUST use UTC timestamps internally for date tracking and convert to user's local timezone for display.
+- **FR-016**: System MUST ensure streak calculations use fully persisted state data after completion toggling, preventing stale values during asynchronous localStorage operations and debounced auto-save cycles.
 
 ### Key Entities
 
@@ -132,7 +133,7 @@ Users can edit habit names or frequencies when their goals change, or delete hab
 
 - **SC-001**: Users can create a new habit and see it appear in the list in under 5 seconds (including name input, frequency selection, and submit).
 
-- **SC-002**: Users can mark a habit as complete and see the streak count update in under 1 second with smooth visual feedback.
+- **SC-002**: Users can mark a habit as complete and see the streak count update visually within 100ms of user action; persistence to localStorage completes within 1 second including debounce delay (200ms).
 
 - **SC-003**: App loads all persisted habits from localStorage and displays them in under 2 seconds on initial page load (tested with 50 habits and 365 days of history).
 
