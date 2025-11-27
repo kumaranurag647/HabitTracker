@@ -31,8 +31,14 @@ console.log('🚀 Habit Tracker initializing...');
 // Flag to prevent re-render during user interactions
 let preventRerender = false;
 
+// Flag to indicate we are syncing FROM storage and should not save back
+let isSyncingFromStorage = false;
+
 // Auto-save state to localStorage (debounced)
 const autoSave = debounce((state) => {
+  // Do not write back to storage while we're applying a storage event
+  if (isSyncingFromStorage) return;
+
   if (isStorageAvailable()) {
     const saved = saveToStorage(state);
     if (saved) {
@@ -52,13 +58,23 @@ subscribe((state) => {
 
 // Handle storage events from other tabs
 onStorageChange((newState) => {
+  // Ignore if nothing actually changed
+  const currentState = getState();
+  const statesAreEqual =
+    JSON.stringify(currentState) === JSON.stringify(newState);
+
   if (newState === null) {
     console.log('Storage cleared in another tab - resetting state');
+    isSyncingFromStorage = true;
     resetState();
-  } else {
+    isSyncingFromStorage = false;
+  } else if (!statesAreEqual) {
     console.log('Storage updated in another tab - syncing state');
+    isSyncingFromStorage = true;
     setState(newState);
+    isSyncingFromStorage = false;
   }
+  // If equal, do nothing – prevents infinite loops / blinking
 });
 
 // Handle storage quota exceeded
@@ -205,53 +221,9 @@ function setupEventListeners() {
     if (e.target.classList.contains('habit-card__checkbox')) {
       const habitId = e.target.dataset.habitId;
       if (habitId) {
-        // Prevent re-render to avoid losing focus
-        preventRerender = true;
-        
-        const newStatus = toggleComplete(habitId);
-        console.log(`Toggled habit ${habitId} to ${newStatus ? 'complete' : 'incomplete'}`);
-        
-        // Defer streak and counter updates to next tick to ensure state has propagated
-        setTimeout(() => {
-          // Manually update the visual state
-          const habitCard = e.target.closest('.habit-card');
-          if (habitCard) {
-            if (newStatus) {
-              habitCard.classList.add('habit-card--completed');
-            } else {
-              habitCard.classList.remove('habit-card--completed');
-            }
-            
-            // Update streak display with fresh state
-            const streak = calculateStreak(habitId);
-            const streakEl = habitCard.querySelector('.habit-card__streak');
-            if (streakEl) {
-              const habit = getHabit(habitId);
-              if (streak > 0) {
-                streakEl.innerHTML = `
-                  <span class="streak-icon" aria-hidden="true">🔥</span>
-                  <span class="streak-text">${streak} ${habit.frequency === 'daily' ? 'day' : 'week'}${streak === 1 ? '' : 's'}</span>
-                `;
-              } else {
-                streakEl.innerHTML = `
-                  <span class="streak-text streak-text--none">No streak yet</span>
-                `;
-              }
-            }
-          }
-          
-          // Update daily completion counter with fresh state
-          const summaryEl = document.querySelector('.daily-summary');
-          if (summaryEl) {
-            const summaryHTML = renderDailySummary();
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = summaryHTML;
-            summaryEl.replaceWith(tempDiv.firstElementChild);
-          }
-          
-          // Clear flag after UI updates complete
-          preventRerender = false;
-        }, 0);
+        // Just update state; subscription + renderApp will handle UI, streaks, summary
+        console.log('Toggling habit completion for', habitId);
+        toggleComplete(habitId);
       }
     }
   });
