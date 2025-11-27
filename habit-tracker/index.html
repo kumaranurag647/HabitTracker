@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal Habit Tracker - Track daily habits and build streaks">
+  <title>Habit Tracker</title>
+  
+  <!-- Preload critical CSS -->
+  <link rel="stylesheet" href="/src/styles/reset.css">
+  <link rel="stylesheet" href="/src/styles/tokens.css">
+  <link rel="stylesheet" href="/src/styles/layout.css">
+  <link rel="stylesheet" href="/src/styles/components.css">
+</head>
+<body>
+  <!-- Skip to main content link for accessibility -->
+  <a href="#app" class="skip-link">Skip to main content</a>
+  
+  <header class="header" role="banner">
+    <h1 class="header__title">Habit Tracker</h1>
+    <p class="header__subtitle">Build better habits, one day at a time</p>
+  </header>
+  
+  <main id="app" class="main" role="main">
+    <!-- App content will be rendered here by JavaScript -->
+    <noscript>
+      <div class="noscript-warning" role="alert">
+        <p>This application requires JavaScript to function. Please enable JavaScript in your browser settings.</p>
+      </div>
+    </noscript>
+  </main>
+  
+  <footer class="footer" role="contentinfo">
+    <p class="footer__text">
+      Data stored locally in your browser. 
+      <span id="storage-status" aria-live="polite"></span>
+    </p>
+  </footer>
+  
+  <!-- Application entry point -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
